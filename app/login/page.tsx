@@ -1,0 +1,11 @@
+"use client";
+import {useState} from "react";
+import {useRouter} from "next/navigation";
+import {Mail,Lock,ArrowRight} from "lucide-react";
+import {supabase} from "@/lib/supabase";
+
+export default function LoginPage(){
+ const router=useRouter();const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");if(!supabase){setError("Supabase is not configured.");setBusy(false);return;}const {error}=await supabase.auth.signInWithPassword({email,password});if(error)setError(error.message);else router.replace("/dashboard");setBusy(false);}
+ return <main className="flex min-h-screen items-center justify-center bg-[#f8f6f2] px-4 py-10"><div className="w-full max-w-md rounded-[30px] border border-[#eee5da] bg-white p-8 shadow-xl"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#302820] text-white"><Mail/></div><h1 className="serif mt-5 text-center text-4xl text-[#302820]">Welcome back</h1><p className="mt-2 text-center text-sm text-[#82766a]">Sign in to manage your invitation and guest list.</p><form onSubmit={submit} className="mt-8 space-y-4"><label className="block text-sm font-medium text-[#5e5144]">Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="mt-2 w-full rounded-xl border border-[#e8ded2] bg-[#fdfbf8] px-4 py-3 outline-none focus:border-[#b18a58]"/></label><label className="block text-sm font-medium text-[#5e5144]">Password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your password" className="mt-2 w-full rounded-xl border border-[#e8ded2] bg-[#fdfbf8] px-4 py-3 outline-none focus:border-[#b18a58]"/></label>{error&&<p className="text-sm text-red-600">{error}</p>}<button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#302820] px-5 py-4 text-sm font-semibold text-white disabled:opacity-60">{busy?"Signing in…":"Sign in"} <ArrowRight size={16}/></button></form><p className="mt-6 text-center text-xs text-[#9a8e81]">Your invitation dashboard is private to your account.</p></div></main>;
+}
